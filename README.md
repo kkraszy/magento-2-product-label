@@ -1,15 +1,31 @@
 # Kkkonrad_ProductLabels
 
-Product labels ("Nowość", "-20%", "Ostatnie sztuki"...) over product images on
-listings and the product page. Kept small:
-text labels in four shapes, nine positions, rule conditions, scheduling.
+Product labels for Magento 2 — "Nowość", "-20%", "Bestseller", "Darmowa dostawa" —
+shown over product images on category/search listings and on the product page.
+Rule-based like catalog price rules: pick which products get a label with
+conditions, dates, store views and customer groups.
 
-Works under every Hyvä port here with no template overrides. Listings also
-work under Luma. The PDP overlay is Hyvä only (it uses `gallery.additional`).
+![Labels on a category listing](docs/images/listing.png)
+
+## Features
+
+- Text labels with variables: `{SAVE_PERCENT}`, `{SAVE_AMOUNT}`, `{PRICE}`, `{SKU}`
+- Four shapes (rectangle, square corners, pill, circle), nine positions, any colours
+- Conditions from core's catalog price rule tree (category, attribute set, SKU, any attribute)
+- Live checks: only new, only discounted, in stock / out of stock
+- Store views, customer groups, from/to dates, priority and "hide if a higher-priority label is shown"
+- Separate switches for listings and the product page
+- Configurables get a label when any of their variants matches
+
+![Label on the product page](docs/images/product-page.png)
+
+Works under every Hyvä theme with no template overrides. Listings also work under
+Luma; the product-page overlay is Hyvä only (it uses `gallery.additional`).
 
 ## Install
 
 ```bash
+git clone https://github.com/kkraszy/magento-2-product-label.git app/code/Kkkonrad/ProductLabels
 bin/magento module:enable Kkkonrad_ProductLabels
 bin/magento setup:upgrade
 bin/magento cache:flush
@@ -17,7 +33,20 @@ bin/magento cache:flush
 
 Cron must run for the nightly reindex (see below).
 
-## Admin
+## How to use
+
+1. **Catalog → Inventory → Product labels → Add new label.**
+2. Enter the **Text**, e.g. `Nowość` or `-{SAVE_PERCENT}%`.
+3. Choose **Position**, **Shape** and the text/background colours.
+4. Tick where it shows: **Show on listings**, **Show on product page**.
+5. Limit it if needed: store views, customer groups, From/To dates, *Only new*,
+   *Only discounted*, stock status.
+6. Under **Conditions** add rules, e.g. *Category is 20* or *SKU is one of MJ01, WJ12*.
+   No conditions = all products.
+7. Save. The label index is rebuilt and the page caches are cleaned — the label is
+   visible on the next page load.
+
+## Admin fields
 
 **Catalog › Inventory › Product labels** (ACL `Kkkonrad_ProductLabels::labels`).
 Building conditions also needs **Marketing › Catalog Price Rule** access, because
